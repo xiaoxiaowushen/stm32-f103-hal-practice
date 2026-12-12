@@ -1,0 +1,33 @@
+# Build directories
+/Debug/
+/Release/
+/build/
+
+# Eclipse workspace and local generated settings
+.metadata/
+/.settings/language.settings.xml
+/.mxproject
+*.launch
+
+# Compiled output
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.axf
+*.hex
+*.bin
+*.map
+*.list
+*.lst
+*.size
+
+# Temporary files, logs and backups
+*.bak
+*.tmp
+*.log
+*_save
+*~
+.DS_Store
+Thumbs.db
