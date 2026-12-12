@@ -1,12 +1,13 @@
-# Build directories
-/Debug/
-/Release/
-/build/
+# Build directories, including each exercise
+**/Debug/
+**/Release/
+**/build/
 
-# Eclipse workspace and local generated settings
+# Eclipse workspace and generated local settings
 .metadata/
-/.settings/language.settings.xml
-/.mxproject
+**/.settings/language.settings.xml
+**/.settings/com.st.stm32cube.ide.mcu.sfrview.prefs
+**/.mxproject
 *.launch
 
 # Compiled output
