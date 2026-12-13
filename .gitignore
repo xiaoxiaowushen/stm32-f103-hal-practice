@@ -1,0 +1,37 @@
+# Build directories, including each exercise
+**/Debug/
+**/Release/
+**/build/
+
+# Eclipse workspace and generated local settings
+.metadata/
+**/.settings/language.settings.xml
+**/.settings/com.st.stm32cube.ide.mcu.sfrview.prefs
+**/.mxproject
+*.launch
+
+# Compiled output
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.axf
+*.hex
+*.bin
+*.map
+*.list
+*.lst
+*.size
+
+# Temporary files, logs and backups
+*.bak
+*.tmp
+*.log
+*_save
+*~
+.DS_Store
+Thumbs.db
+
+# IDE 编译问题的诊断输出文件
+path_debug.txt

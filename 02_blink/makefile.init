@@ -1,0 +1,14 @@
+# ?? IDE ???? arm-none-eabi-gcc: not found?Error 127?
+# ????????????? PATH????? PATH ???????????
+TCW := D:/ruanjian/STM32CubeIDE/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin
+TCP := /d/ruanjian/STM32CubeIDE/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin
+ifeq ($(findstring :,$(PATH)),)
+PATH := $(TCW);$(PATH)
+else ifeq ($(findstring ;,$(PATH)),)
+PATH := $(TCP):$(PATH)
+else
+PATH := $(TCW);$(PATH)
+endif
+# ?????? IDE ?????? PATH ??????????
+$(file > ../path_debug.txt,origin=$(origin PATH)$(newline)$(PATH))
+EOF_MARK := 1
