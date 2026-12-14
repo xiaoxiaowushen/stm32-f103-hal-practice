@@ -1,0 +1,6 @@
+# 修复 IDE 编译时报 arm-none-eabi-gcc: not found（Error 127）
+# 原因：IDE 传给编译工具的 PATH 里混有乱码条目，sh 解析不了，导致找不到编译器。
+# 做法：不用 IDE 传来的 PATH，直接换成一份只含英文路径的最小 PATH。
+PATH := D:/ruanjian/STM32CubeIDE/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin;D:/ruanjian/STM32CubeIDE/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.make.win32_2.2.0.202409170845/tools/bin;C:/Windows/system32;C:/Windows
+# 诊断信息：每次编译把实际使用的 PATH 写到工程根目录的 path_debug.txt
+$(file > ../path_debug.txt,origin=$(origin PATH)$(PATH))
