@@ -43,7 +43,7 @@
 UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
-
+uint8_t receiveDate[2];   // 要收 2 个字节，开长度 2 的缓冲区
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -56,6 +56,38 @@ static void MX_USART1_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+	if(huart->Instance == USART1)//确认拿到这个句柄对应的串口外设寄存器基地址。
+	  {
+	 if(receiveDate[0]=='R')
+		  {
+			  if(receiveDate[1]=='0')
+			  {
+				  HAL_GPIO_WritePin(LED0_GPIO_Port, LED0_Pin, GPIO_PIN_RESET);
+			  }else if(receiveDate[1]=='1'){
+				  // R1：LED0 点亮
+				   HAL_GPIO_WritePin(LED0_GPIO_Port, LED0_Pin, GPIO_PIN_SET);
+			  }
+		  }
+		  else if(receiveDate[0]=='G')
+		  {
+			  if(receiveDate[1] == '0')
+			      {
+			        // G0：LED1 熄灭
+			        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET);
+			      }
+			      else if(receiveDate[1] == '1')
+			      {
+			        // G1：LED1 点亮
+			        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
+			      }
+			    }
+	 	 HAL_UART_Transmit(&huart1, receiveDate, 2, 100);
+	 	 HAL_UART_Receive_IT(&huart1, receiveDate, 2);
+	  }
+
+}
 
 /* USER CODE END 0 */
 
@@ -84,49 +116,29 @@ int main(void)
 
   /* USER CODE BEGIN SysInit */
 
+
+
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  uint8_t receiveDate[2];
+
+  HAL_UART_Receive_IT(&huart1, receiveDate, 2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+
   while (1)
   {
-//	  HAL_UART_Transmit(&huart1, (uint8_t*)message, strlen(message), 100);
-//	  HAL_Delay(1000);
-	  HAL_UART_Receive(&huart1, receiveDate, 2, HAL_MAX_DELAY);
-	  HAL_UART_Transmit(&huart1, receiveDate, 2, 100);
-	 // GPIO_PinState state = GPIO_PIN_SET;
-	  if(receiveDate[0]=='R')
-	  {
-		  if(receiveDate[1]=='0')
-		  {
-			  HAL_GPIO_WritePin(LED0_GPIO_Port, LED0_Pin, GPIO_PIN_RESET);
-		  }else if(receiveDate[1]=='1'){
-			  // R1：LED0 点亮
-			   HAL_GPIO_WritePin(LED0_GPIO_Port, LED0_Pin, GPIO_PIN_SET);
-		  }
-	  }
-	  else if(receiveDate[0]=='G')
-	  {
-		  if(receiveDate[1] == '0')
-		      {
-		        // G0：LED1 熄灭
-		        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET);
-		      }
-		      else if(receiveDate[1] == '1')
-		      {
-		        // G1：LED1 点亮
-		        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
-		      }
-		    }
+	  //HAL_UART_Receive(&huart1, receiveDate, 2, HAL_MAX_DELAY);
+	  //HAL_UART_Transmit(&huart1, receiveDate, 2, 100);
 
-	  // 收到r0 LED0熄灭 r1 led0点亮 g0 led1熄灭 g1 打开
+	  //HAL_UART_Transmit_IT(&huart1, receiveDate, 2);
+	 // GPIO_PinState state = GPIO_PIN_SET;
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
