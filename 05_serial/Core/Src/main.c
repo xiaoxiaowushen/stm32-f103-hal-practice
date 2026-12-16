@@ -101,7 +101,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 		HAL_UART_Transmit_DMA(&huart1, receiveDate, sizeof(receiveDate));
 
 		HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveDate, sizeof(receiveDate));
-		_HAL_DMA_DISABLE_IT(&hdma_usart2_rx,DMA_IT_HT);
+		__HAL_DMA_DISABLE_IT(&hdma_usart1_rx,DMA_IT_HT);
 	}
 }
 /* USER CODE END 0 */
@@ -144,7 +144,7 @@ int main(void)
 //  HAL_UART_Receive_DMA(&huart1, receiveDate, 2);
 
   HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveDate, sizeof(receiveDate));
-  _HAL_DMA_DISABLE_IT(&hdma_usart2_rx,DMA_IT_HT);
+ __HAL_DMA_DISABLE_IT(&hdma_usart1_rx,DMA_IT_HT);
   /* USER CODE END 2 */
 
   /* Infinite loop */
