@@ -41,14 +41,17 @@
 
 /* Private variables ---------------------------------------------------------*/
 UART_HandleTypeDef huart1;
+DMA_HandleTypeDef hdma_usart1_tx;
+DMA_HandleTypeDef hdma_usart1_rx;
 
 /* USER CODE BEGIN PV */
-uint8_t receiveDate[2];   // 要收 2 个字节，开长度 2 的缓冲区
+uint8_t receiveDate[50];   // 要收 2 个字节，开长度 2 的缓冲区
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+static void MX_DMA_Init(void);
 static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN PFP */
 
@@ -58,6 +61,8 @@ static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN 0 */
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
+	//HAL_UART_Transmit(&huart1, receiveDate, 2, 100);
+	HAL_UART_Transmit_DMA(&huart1, receiveDate, 2);
 	if(huart->Instance == USART1)//确认拿到这个句柄对应的串口外设寄存器基地址。
 	  {
 	 if(receiveDate[0]=='R')
@@ -74,21 +79,31 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 		  {
 			  if(receiveDate[1] == '0')
 			      {
-			        // G0：LED1 熄灭
+			        // G0：LED1 点亮
 			        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET);
 			      }
 			      else if(receiveDate[1] == '1')
 			      {
-			        // G1：LED1 点亮
+			        // G1：LED1 熄灭
 			        HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
 			      }
 			    }
-	 	 HAL_UART_Transmit(&huart1, receiveDate, 2, 100);
-	 	 HAL_UART_Receive_IT(&huart1, receiveDate, 2);
+
+	 	 HAL_UART_Receive_DMA(&huart1, receiveDate, 2);
 	  }
 
 }
 
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
+{
+	if(huart == &huart1)
+	{
+		HAL_UART_Transmit_DMA(&huart1, receiveDate, sizeof(receiveDate));
+
+		HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveDate, sizeof(receiveDate));
+		_HAL_DMA_DISABLE_IT(&hdma_usart2_rx,DMA_IT_HT);
+	}
+}
 /* USER CODE END 0 */
 
 /**
@@ -122,10 +137,14 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  HAL_UART_Receive_IT(&huart1, receiveDate, 2);
+//  HAL_UART_Receive_DMA(&huart1, receiveDate, 2);
+
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart1, receiveDate, sizeof(receiveDate));
+  _HAL_DMA_DISABLE_IT(&hdma_usart2_rx,DMA_IT_HT);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -212,6 +231,25 @@ static void MX_USART1_UART_Init(void)
   /* USER CODE BEGIN USART1_Init 2 */
 
   /* USER CODE END USART1_Init 2 */
+
+}
+
+/**
+  * Enable DMA controller clock
+  */
+static void MX_DMA_Init(void)
+{
+
+  /* DMA controller clock enable */
+  __HAL_RCC_DMA1_CLK_ENABLE();
+
+  /* DMA interrupt init */
+  /* DMA1_Channel4_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Channel4_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Channel4_IRQn);
+  /* DMA1_Channel5_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Channel5_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Channel5_IRQn);
 
 }
 
